@@ -86,6 +86,7 @@ func run_all(backend: StudioBackend, shell: StudioShell, diag: DiagHarness) -> D
 	await _test_camera_wall_slide_and_noclip(shell, backend, assets_dir)
 	_test_background_throttle()
 	_test_scratch_dir_sweep()
+	await _test_showroom_deduplication(backend, assets_dir)
 	await _test_loading_circle_and_background_steps(shell, backend, assets_dir)
 
 	return _build_report()
@@ -131,7 +132,7 @@ func _test_loading_circle_and_background_steps(shell: StudioShell, backend: Stud
 	var threads_ok := bool(imp.get("ok", false)) and import_labels.has("import") and load_labels.has("parse") and bool(load_res.get("ok", false))
 	_check("loading_circle_in_app_and_steps_run_in_background", threads_ok and shown and saw_circle["v"] and gone and no_os_dialog and phase_text != "" and clicks_free_after_load, "import=%s load=%s labels=%s shown=%s seen=%s gone=%s no_os_dialog=%s phase=%s clicks_free_after_load=%s" % [str(imp.get("ok", false)), str(load_res.get("ok", false)), str(load_labels), str(shown), str(saw_circle["v"]), str(gone), str(no_os_dialog), phase_text, str(clicks_free_after_load)])
 
-	var chest := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var chest := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	var order: Array = []
 	var record := func(aid: String, _info: Dictionary) -> void: order.append(aid)
 	backend.asset_loaded.connect(record)
@@ -156,7 +157,7 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 func _test_tool_rail_presets_and_library_picker(shell: StudioShell, backend: StudioBackend, assets_dir: String) -> void:
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	shell.set_open_panels(PackedStringArray(["left", "right", "bottom"]))
 	await _frames(3)
@@ -264,7 +265,7 @@ func _room_pose(room: Node) -> Array:
 	return pose
 
 func _test_asset_edits_leave_room_still(backend: StudioBackend, assets_dir: String) -> void:
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	var report := ""
 	var ok := true
@@ -612,7 +613,7 @@ func _test_turntable(shell: StudioShell, backend: StudioBackend, assets_dir: Str
 func _test_transparent_screenshot_and_clean_view(shell: StudioShell, backend: StudioBackend, assets_dir: String) -> void:
 	var dir := OS.get_user_data_dir().path_join("_tmp_shot_clean_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(dir)
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	backend.set_showroom("none")
 	shell.set_open_panels(PackedStringArray(["left", "right", "bottom"]))
@@ -797,7 +798,7 @@ func _test_ab_wipe(shell: StudioShell, backend: StudioBackend, assets_dir: Strin
 	var cam_now := backend.stage.get_camera_state()
 	var cam_same: bool = float(cam_now["yaw_deg"]) == float(cam_pinned["yaw_deg"]) and float(cam_now["distance"]) == float(cam_pinned["distance"])
 
-	var imp2 := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp2 := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp2.get("asset_id", "")), "", true)
 	await _frames(3)
 	var cam_after := backend.stage.get_camera_state()
@@ -974,13 +975,13 @@ func _test_modular_backend_standalone(assets_dir: String) -> void:
 		"enable_api": false,
 		"trust_all_session": false,
 	})
-	var chest_path := assets_dir.path_join("revenant_casket.tscn")
+	var chest_path := assets_dir.path_join("purple_eclipse.tscn")
 	var imp := solo.import_asset(chest_path)
 	_check("backend_standalone_import", bool(imp.get("ok", false)), str(imp.get("error", "")))
 	var aid := str(imp.get("asset_id", ""))
 	var entry := solo.get_asset_entry(aid)
 	var meta: Dictionary = entry.get("metadata", {})
-	_check("backend_static_metadata_no_exec", str(meta.get("name", "")) == "Revenant Casket", str(meta.get("name", "")))
+	_check("backend_static_metadata_no_exec", str(meta.get("name", "")) == "Purple Eclipse Tuner", str(meta.get("name", "")))
 	var loaded := await solo.load_asset(aid, "", true)
 	_check("backend_direct_load_no_trust_prompt", bool(loaded.get("ok", false)), str(loaded.get("error", "")))
 	solo.shutdown()
@@ -990,7 +991,7 @@ func _test_modular_backend_standalone(assets_dir: String) -> void:
 
 func _test_all_single_tscn_assets(backend: StudioBackend, assets_dir: String) -> void:
 	var valid_files := DirAccess.get_files_at(assets_dir)
-	_check("demo_catalog_contains_release_examples", valid_files.has("revenant_casket.tscn") and valid_files.has("roman_warrior.tscn") and valid_files.has("retro_parking_tower.tscn") and valid_files.has("vigil_gargoyle.tscn"))
+	_check("demo_catalog_contains_release_examples", valid_files.has("purple_eclipse.tscn") and valid_files.has("nasacore_orbiter.tscn") and valid_files.has("roman_warrior.tscn") and valid_files.has("retro_parking_tower.tscn") and valid_files.has("vigil_gargoyle.tscn") and valid_files.has("red_vending_machine.tscn"))
 	for fname: String in valid_files:
 		var full := assets_dir.path_join(fname)
 		if fname.get_extension() != "tscn":
@@ -1007,18 +1008,50 @@ func _test_all_single_tscn_assets(backend: StudioBackend, assets_dir: String) ->
 			int(tech.get("vertex_count", 0)),
 		])
 
-func _test_casket_actions(backend: StudioBackend, assets_dir: String) -> void:
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+func _ensure_action_fixture_tscn() -> String:
+	var path := _fixture_dir.path_join("action_box.tscn")
+	if FileAccess.file_exists(path):
+		return path
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("""[gd_scene format=3]
+
+[sub_resource type="GDScript" id="1"]
+script/source = "extends Node3D
+func open() -> void:
+	($Hinge as Node3D).rotation.y = -2.4
+func close() -> void:
+	($Hinge as Node3D).rotation.y = 0.0
+func travel() -> void:
+	pass
+"
+
+[node name="ActionBox" type="Node3D"]
+script = SubResource("1")
+metadata/moodgd = {
+"id": "action_box",
+"name": "Action Box",
+"preview": {
+"actions": [{"label": "Open", "method": "open"}, {"label": "Close", "method": "close"}]
+}
+}
+
+[node name="Hinge" type="Node3D" parent="."]
+""")
+	f.close()
+	return path
+
+func _test_casket_actions(backend: StudioBackend, _assets_dir: String) -> void:
+	var imp := backend.import_asset(_ensure_action_fixture_tscn())
 	var aid := str(imp["asset_id"])
 	await backend.load_asset(aid, "", true)
 	await get_tree().process_frame
 
 	var hinge := backend.stage.get_active_instance().get_node("Hinge") as Node3D
 	var opened := backend.invoke_action("open")
-	await get_tree().create_timer(1.1).timeout
+	await _frames(2)
 	var open_angle := hinge.rotation.y
 	var closed := backend.invoke_action("close")
-	await get_tree().create_timer(1.1).timeout
+	await _frames(2)
 	_check("demo_casket_opens_and_closes", bool(opened.get("ok")) and bool(closed.get("ok")) and open_angle < -2.0 and absf(hinge.rotation.y) < 0.05)
 	_check("undeclared_method_rejected", not bool(backend.invoke_action("travel").get("ok", true)))
 
@@ -1192,7 +1225,7 @@ func _test_multifile_dir_and_zip_and_zipslip(backend: StudioBackend, assets_dir:
 
 func _test_auto_bundle_loose_non_self_contained_tscn(backend: StudioBackend, assets_dir: String) -> void:
 	# 1. Self-contained .tscn must bypass auto-bundling completely
-	var sc_imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var sc_imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	var sc_entry: Dictionary = sc_imp.get("entry", {})
 	_check(
 		"auto_bundle_skips_self_contained",
@@ -1331,7 +1364,7 @@ func _test_validation_and_broken_asset(backend: StudioBackend, assets_dir: Strin
 	var rep_ok := await backend.validate_asset(str(imp_ok["asset_id"]), {"isolated_probe": true, "clean_project": false})
 	_check("validate_static_prop_pass", str(rep_ok.get("status", "")) == StudioContracts.STATUS_PASS, str(rep_ok.get("counts", {})))
 
-	var imp_chest := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp_chest := backend.import_asset(_ensure_action_fixture_tscn())
 	var rep_chest := await backend.validate_asset(str(imp_chest["asset_id"]), {"isolated_probe": true, "clean_project": false})
 	_check("validate_scripted_portability_distinction", str(rep_chest.get("portability", "")) == StudioContracts.PORTABILITY_SELF_CONTAINED_DYNAMIC_UNVERIFIED, str(rep_chest.get("portability", "")))
 
@@ -1341,7 +1374,7 @@ func _test_validation_and_broken_asset(backend: StudioBackend, assets_dir: Strin
 	_check("validate_broken_asset_fails_cleanly", str(rep_bad.get("status", "")) == StudioContracts.STATUS_FAIL and int(bad_counts.get("fail", 0)) >= 2, str(bad_counts))
 
 func _test_showrooms_and_asset_slot(backend: StudioBackend, assets_dir: String) -> void:
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	var aid := str(imp["asset_id"])
 	await backend.load_asset(aid, "", true)
 	await get_tree().process_frame
@@ -2657,7 +2690,7 @@ func _test_glass_shell_and_docks(shell: StudioShell, backend: StudioBackend, ass
 	backend.unload_asset()
 	await _frames(3)
 	var empty_w := shell._top_bar.size.x
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	await _frames(3)
 	var outside := _notch_buttons_inside(shell._top_bar)
@@ -2826,7 +2859,7 @@ func _snap_preview(backend: StudioBackend) -> Image:
 	return backend.stage.get_viewport_node().get_texture().get_image()
 
 func _test_room_camera_fade(backend: StudioBackend, assets_dir: String) -> void:
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	var storefronts := assets_dir.get_base_dir().path_join("showrooms/25d_storefronts.tscn")
 	backend.set_showroom(storefronts)
@@ -3013,7 +3046,7 @@ func _test_camera_wall_slide_and_noclip(shell: StudioShell, backend: StudioBacke
 	var btn := shell._inspector_panel.find_child("CameraNoClipToggle", true, false) as Button
 	var ui_default_ok := btn != null and btn.text == "No-Clip" and btn.toggle_mode and not btn.button_pressed and btn.is_visible_in_tree() and not bool(backend.stage.get_camera_state().get("noclip", true))
 
-	var imp := backend.import_asset(assets_dir.path_join("revenant_casket.tscn"))
+	var imp := backend.import_asset(assets_dir.path_join("purple_eclipse.tscn"))
 	await backend.load_asset(str(imp.get("asset_id", "")), "", true)
 	var storefronts := assets_dir.get_base_dir().path_join("showrooms/25d_storefronts.tscn")
 	backend.set_showroom(storefronts)
@@ -3056,6 +3089,53 @@ func _test_camera_wall_slide_and_noclip(shell: StudioShell, backend: StudioBacke
 		"ui=%s wall=%.2f slide=%.2f open=%.2f noclip=%.2f(%s) back=%.2f wh=%.2f" % [
 			str(ui_default_ok), eff_wall, eff_slide, eff_open, eff_noclip, str(noclip_on), eff_back, eff_wh
 		]
+	)
+
+func _test_showroom_deduplication(backend: StudioBackend, assets_dir: String) -> void:
+	var dirs := backend._discover_showroom_dirs()
+	var dirs_abs := true
+	var seen_dirs: Dictionary = {}
+	for d: String in dirs:
+		if not d.is_absolute_path() or seen_dirs.has(d.to_lower()):
+			dirs_abs = false
+		seen_dirs[d.to_lower()] = true
+
+	var prev_saved: Array = (backend.settings.get_value("saved_custom_showrooms", []) as Array).duplicate()
+	backend.settings.set_value("saved_custom_showrooms", [])
+	var storefronts := assets_dir.get_base_dir().path_join("showrooms/25d_storefronts.tscn")
+	backend.set_showroom(storefronts)
+	await _frames(1)
+	var after_pick: Array = backend.settings.get_value("saved_custom_showrooms", [])
+	var not_saved := after_pick.is_empty()
+
+	var dup_dir := _fixture_dir.path_join("dup_rooms")
+	DirAccess.make_dir_recursive_absolute(dup_dir)
+	var dup_path := dup_dir.path_join("25d_storefronts.tscn")
+	var src_txt := FileAccess.get_file_as_string(storefronts)
+	var wf := FileAccess.open(dup_path, FileAccess.WRITE)
+	wf.store_string(src_txt)
+	wf.close()
+	backend.settings.set_value("saved_custom_showrooms", [dup_path])
+
+	var rooms := backend.list_showrooms()
+	var ids: Dictionary = {}
+	var names: Dictionary = {}
+	var unique_ok := true
+	for r: Dictionary in rooms:
+		var rid := str(r.get("id", "")).to_lower()
+		var rname := str(r.get("name", "")).to_lower()
+		if ids.has(rid) or names.has(rname):
+			unique_ok = false
+		ids[rid] = true
+		names[rname] = true
+
+	backend.set_showroom("none")
+	backend.settings.set_value("saved_custom_showrooms", prev_saved)
+	await _frames(1)
+	_check(
+		"showroom_list_has_no_duplicates_across_dirs_or_saved_paths",
+		dirs_abs and not_saved and unique_ok,
+		"dirs_abs=%s not_saved=%s unique=%s count=%d" % [str(dirs_abs), str(not_saved), str(unique_ok), rooms.size()]
 	)
 
 func _build_report() -> Dictionary:

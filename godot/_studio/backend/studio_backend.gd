@@ -705,6 +705,7 @@ func list_showrooms() -> Array[Dictionary]:
 		{"id": "trophy", "name": "Trophy", "path": str(StudioContracts.BUILTIN_SHOWROOMS["trophy"]), "builtin": true, "description": "Matte black gallery floor with a dark round display plinth under a warm overhead spotlight."},
 	]
 	var seen_paths: Dictionary = {}
+	var seen_ids: Dictionary = {"none": true, "warehouse": true, "holo": true, "trophy": true}
 	for d_path: String in _discover_showroom_dirs():
 		var d := DirAccess.open(d_path)
 		if d == null:
@@ -716,38 +717,56 @@ func list_showrooms() -> Array[Dictionary]:
 				break
 			if fname.to_lower().ends_with(".tscn"):
 				var full := StudioContracts.normalize_path(d_path.path_join(fname))
-				if not seen_paths.has(full.to_lower()):
-					seen_paths[full.to_lower()] = true
-					var s_name := StudioContracts.humanize_name(fname.get_basename())
-					var s_desc := "Custom showroom scene (.tscn)"
-					var s_id := StudioContracts.sanitize_id(fname.get_basename())
-					var parsed_sr := _read_showroom_meta_static(full)
-					if str(parsed_sr.get("name", "")) != "":
-						s_name = str(parsed_sr["name"])
-					if str(parsed_sr.get("description", "")) != "":
-						s_desc = str(parsed_sr["description"])
-					if str(parsed_sr.get("id", "")) != "":
-						s_id = str(parsed_sr["id"])
-					out.append({
-						"id": s_id,
-						"name": s_name,
-						"path": full,
-						"builtin": false,
-						"description": s_desc,
-					})
+				if seen_paths.has(full.to_lower()):
+					continue
+				var s_name := StudioContracts.humanize_name(fname.get_basename())
+				var s_desc := "Custom showroom scene (.tscn)"
+				var s_id := StudioContracts.sanitize_id(fname.get_basename())
+				var parsed_sr := _read_showroom_meta_static(full)
+				if str(parsed_sr.get("name", "")) != "":
+					s_name = str(parsed_sr["name"])
+				if str(parsed_sr.get("description", "")) != "":
+					s_desc = str(parsed_sr["description"])
+				if str(parsed_sr.get("id", "")) != "":
+					s_id = str(parsed_sr["id"])
+				if seen_ids.has(s_id.to_lower()):
+					continue
+				seen_paths[full.to_lower()] = true
+				seen_ids[s_id.to_lower()] = true
+				out.append({
+					"id": s_id,
+					"name": s_name,
+					"path": full,
+					"builtin": false,
+					"description": s_desc,
+				})
 		d.list_dir_end()
 	var saved_custom: Array = settings.get_value("saved_custom_showrooms", [])
 	for raw_p: Variant in saved_custom:
 		var cp := StudioContracts.normalize_path(str(raw_p))
-		if cp != "" and FileAccess.file_exists(cp) and not seen_paths.has(cp.to_lower()):
-			seen_paths[cp.to_lower()] = true
-			out.append({
-				"id": StudioContracts.sanitize_id(cp.get_file().get_basename()),
-				"name": StudioContracts.humanize_name(cp.get_file().get_basename()),
-				"path": cp,
-				"builtin": false,
-				"description": "User custom showroom (.tscn)",
-			})
+		if cp == "" or not FileAccess.file_exists(cp) or seen_paths.has(cp.to_lower()):
+			continue
+		var c_name := StudioContracts.humanize_name(cp.get_file().get_basename())
+		var c_desc := "User custom showroom (.tscn)"
+		var c_id := StudioContracts.sanitize_id(cp.get_file().get_basename())
+		var parsed_c := _read_showroom_meta_static(cp)
+		if str(parsed_c.get("name", "")) != "":
+			c_name = str(parsed_c["name"])
+		if str(parsed_c.get("description", "")) != "":
+			c_desc = str(parsed_c["description"])
+		if str(parsed_c.get("id", "")) != "":
+			c_id = str(parsed_c["id"])
+		if seen_ids.has(c_id.to_lower()):
+			continue
+		seen_paths[cp.to_lower()] = true
+		seen_ids[c_id.to_lower()] = true
+		out.append({
+			"id": c_id,
+			"name": c_name,
+			"path": cp,
+			"builtin": false,
+			"description": c_desc,
+		})
 	return out
 
 func set_showroom(id_or_path: String) -> Dictionary:
@@ -765,10 +784,11 @@ func set_showroom(id_or_path: String) -> Dictionary:
 		else:
 			settings.set_value("showroom_id", "custom")
 			settings.set_value("showroom_custom_path", spath)
-			var saved: Array = (settings.get_value("saved_custom_showrooms", []) as Array).duplicate()
-			if spath != "" and not saved.has(spath):
-				saved.append(spath)
-				settings.set_value("saved_custom_showrooms", saved)
+			if spath != "" and not _is_in_discovered_showroom_dir(spath):
+				var saved: Array = (settings.get_value("saved_custom_showrooms", []) as Array).duplicate()
+				if not saved.has(spath):
+					saved.append(spath)
+					settings.set_value("saved_custom_showrooms", saved)
 		if stage.get_active_instance() != null:
 			shaders.bind_scene(stage.get_active_instance())
 		diagnostics.log_info("showroom", "Active showroom set to '%s'" % str(st.get("name", sid)), sid)
@@ -806,8 +826,16 @@ func reset_showroom_properties() -> Dictionary:
 	stage._apply_camera_transform(true)
 	return res
 
+func _is_in_discovered_showroom_dir(path: String) -> bool:
+	var norm_dir := StudioContracts.normalize_path(path).get_base_dir().to_lower()
+	for d: String in _discover_showroom_dirs():
+		if StudioContracts.normalize_path(d).to_lower() == norm_dir:
+			return true
+	return false
+
 func _discover_showroom_dirs() -> Array[String]:
 	var dirs: Array[String] = []
+	var seen: Dictionary = {}
 	var candidates: Array[String] = []
 	var exe_dir := StudioContracts.normalize_path(OS.get_executable_path()).get_base_dir()
 	var cur := exe_dir
@@ -817,12 +845,19 @@ func _discover_showroom_dirs() -> Array[String]:
 		if par == cur:
 			break
 		cur = par
-	var res_parent := StudioContracts.normalize_path(ProjectSettings.globalize_path("res://")).trim_suffix("/").get_base_dir()
-	candidates.append(res_parent.path_join("showrooms"))
+	if not OS.has_feature("standalone"):
+		var res_root := StudioContracts.normalize_path(ProjectSettings.globalize_path("res://")).trim_suffix("/")
+		if res_root.is_absolute_path():
+			candidates.append(res_root.get_base_dir().path_join("showrooms"))
 	candidates.append(settings.data_dir.path_join("showrooms"))
 	for c: String in candidates:
-		if DirAccess.dir_exists_absolute(c) and not dirs.has(c):
-			dirs.append(c)
+		var norm := StudioContracts.normalize_path(c)
+		if not norm.is_absolute_path():
+			continue
+		var key := norm.to_lower()
+		if DirAccess.dir_exists_absolute(norm) and not seen.has(key):
+			seen[key] = true
+			dirs.append(norm)
 	return dirs
 
 static func _read_showroom_meta_static(tscn_path: String) -> Dictionary:
