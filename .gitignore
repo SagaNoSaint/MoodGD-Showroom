@@ -1,0 +1,25 @@
+# Godot 4 + .NET generated files
+godot/.godot/
+godot/.mono/
+godot/data_*/
+*.translation
+*.pdb
+
+# Build and release outputs
+build/
+dist/
+Snapshots/
+*.exe
+*.pck
+*.zip
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

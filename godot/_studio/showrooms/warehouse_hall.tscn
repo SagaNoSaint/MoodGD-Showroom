@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://_studio/showrooms/warehouse/warehouse_hall.gd" id="1_wh"]
+
+[sub_resource type="Environment" id="Environment_wh"]
+background_mode = 1
+background_color = Color(0.027451, 0.0235294, 0.0196078, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.419608, 0.337255, 0.262745, 1)
+ambient_light_energy = 0.11
+tonemap_mode = 4
+tonemap_exposure = 1.15
+ssao_enabled = true
+ssao_radius = 1.1
+ssao_intensity = 2.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.034
+volumetric_fog_albedo = Color(0.85098, 0.780392, 0.682353, 1)
+volumetric_fog_anisotropy = 0.55
+volumetric_fog_length = 40.0
+volumetric_fog_ambient_inject = 0.35
+
+[node name="WarehouseHallShowroom" type="Node3D"]
+script = ExtResource("1_wh")
+metadata/moodgd_room = {
+"description": "Industrial concrete warehouse hall with warm tripod halogen spotlight, overhead bay lamps, volumetric fog, wet floor puddles, and drifting dust motes.",
+"id": "warehouse",
+"name": "Warehouse Hall"
+}
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_wh")
+
+[node name="AssetSlot" type="Node3D" parent="."]

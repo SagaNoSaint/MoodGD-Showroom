@@ -1,0 +1,41 @@
+config_version=5
+
+[application]
+
+config/name="MoodGD Showroom"
+config/version="1.0.0"
+run/main_scene="res://_studio/main.tscn"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+boot_splash/fullsize=false
+boot_splash/use_filter=false
+boot_splash/minimum_display_time=0
+config/icon="res://_studio/app_icon.png"
+config/windows_native_icon="res://_studio/app_icon.ico"
+
+[dotnet]
+
+project/assembly_name="MoodGDShowroom"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/mode=3
+window/size/borderless=true
+window/size/window_width_override=1152
+window/size/window_height_override=680
+window/vsync/vsync_mode=1
+
+[input_devices]
+
+joypads/ignore_joypad_on_unfocused_application=true
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+anti_aliasing/quality/msaa_3d=1
+camera/depth_of_field/depth_of_field_bokeh_shape=2
+camera/depth_of_field/depth_of_field_bokeh_quality=2

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://_studio/showrooms/25d_miniature.tscn" id="1"]
+
+[node name="Storefronts" instance=ExtResource("1")]
+backdrop_preset = 5
+reference_yaw_deg = 0.0
+reference_pitch_deg = 21.0
+bend_amount = 0.56
+log_radius = 11.5
+flat_radius = 1.5
+bend_forward_override = Vector3(1, 0, 0)
+sharp_depth = 0.1
+dof_falloff = 0.35
+split_tone = 0.12
+metadata/moodgd_room = {
+"description": "A cozy, warmly lit pedestrian shopping street with illuminated storefronts on both sides and shimmering wet stone.",
+"id": "25d_storefronts",
+"name": "2.5D Storefronts"
+}

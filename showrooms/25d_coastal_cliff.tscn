@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://_studio/showrooms/25d_miniature.tscn" id="1"]
+
+[node name="25DCoastalCliff" instance=ExtResource("1")]
+backdrop_preset = 1
+auto_backdrop_mood = true
+bend_enabled = true
+bend_amount = 0.24
+log_radius = 11.5
+flat_radius = 3.0
+ground_height = 0.0
+bend_custom_shaders = true
+reference_distance = 25.0
+reference_pitch_deg = 32.0
+reference_yaw_deg = 29.0
+reference_fov = 30.0
+focus_lift = 1.85
+dof_enabled = true
+dof_blur = 0.22
+sharp_depth = 0.1
+dof_falloff = 0.35
+haze_strength = 0.16
+haze_color = Color(0.141176, 0.141176, 0.141176, 1)
+vignette = 0.68
+split_tone = 0.65
+ssao_intensity = 2.2
+show_stage_ground = true
+metadata/moodgd_room = {
+"description": "2.5D showroom set on a sculpted stratified coastal headland and sea-arch archipelago over a foaming teal ocean.",
+"id": "25d_coastal_cliff",
+"name": "2.5D Coastal Cliff"
+}

@@ -1,0 +1,88 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://_studio/showrooms/25d_miniature/25d_miniature_rig.gd" id="1_rig"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_25d"]
+sky_top_color = Color(0.24, 0.34, 0.54, 1)
+sky_horizon_color = Color(0.58, 0.63, 0.74, 1)
+ground_bottom_color = Color(0.24, 0.27, 0.36, 1)
+ground_horizon_color = Color(0.50, 0.54, 0.66, 1)
+sun_angle_max = 18.0
+
+[sub_resource type="Sky" id="Sky_25d"]
+sky_material = SubResource("ProceduralSkyMaterial_25d")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_25d"]
+background_mode = 2
+sky = SubResource("Sky_25d")
+ambient_light_source = 2
+ambient_light_color = Color(0.38, 0.44, 0.62, 1)
+ambient_light_energy = 0.34
+tonemap_mode = 2
+tonemap_exposure = 1.05
+tonemap_white = 4.0
+ssao_enabled = true
+ssao_radius = 0.85
+ssao_intensity = 2.1
+glow_enabled = true
+glow_levels/3 = 0.6
+glow_levels/4 = 0.8
+glow_levels/5 = 0.4
+glow_intensity = 0.55
+glow_bloom = 0.03
+glow_blend_mode = 1
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.58, 0.62, 0.74, 1)
+fog_density = 0.24
+fog_sky_affect = 0.15
+fog_depth_curve = 1.5
+fog_depth_begin = 26.0
+fog_depth_end = 85.0
+adjustment_enabled = true
+adjustment_contrast = 1.07
+adjustment_saturation = 1.08
+
+[node name="Miniature25DShowroom" type="Node3D"]
+script = ExtResource("1_rig")
+metadata/moodgd_room = {
+"description": "2.5D miniature diorama showroom combining Ghost Shore's world-log cylinder curvature and 25 m reference camera with Soft Pose Lab's sculpted toy-depth lighting, SSAO, and tilt-shift DOF.",
+"id": "25d",
+"name": "2.5D Miniature"
+}
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_25d")
+
+[node name="KeySun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.391904, -0.418819, 0, 0.730162, 0.683274, 0.573576, -0.559705, 0.598113, 0, 14, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.65
+shadow_enabled = true
+shadow_bias = 0.08
+shadow_normal_bias = 2.0
+shadow_blur = 1.6
+directional_shadow_mode = 2
+directional_shadow_max_distance = 60.0
+
+[node name="CoolFill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.766044, -0.271654, 0.582563, 0, 0.906308, 0.422618, -0.642788, 0.323744, -0.694272, 0, 10, 0)
+light_color = Color(0.54, 0.65, 0.88, 1)
+light_energy = 0.3
+light_specular = 0.0
+
+[node name="RimLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.939693, 0.144544, -0.310008, 0, 0.906308, 0.422618, 0.34202, 0.397131, -0.851651, 0, 8, 0)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.42
+light_specular = 0.25
+
+[node name="RigCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.681998, 0.731354, 0, -0.731354, 0.681998, 0, 19.08, 17.05)
+fov = 30.0
+near = 0.05
+far = 400.0
+
+[node name="AssetSlot" type="Node3D" parent="."]

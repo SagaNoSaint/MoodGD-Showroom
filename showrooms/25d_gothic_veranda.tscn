@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://_studio/showrooms/25d_miniature.tscn" id="1"]
+
+[node name="25DGothicVeranda" instance=ExtResource("1")]
+backdrop_preset = 4
+auto_backdrop_mood = true
+bend_enabled = true
+bend_amount = 1.14
+log_radius = 11.5
+flat_radius = 3.0
+ground_height = 0.0
+bend_custom_shaders = true
+reference_distance = 25.0
+reference_pitch_deg = 32.0
+reference_yaw_deg = 29.0
+reference_fov = 30.0
+focus_lift = 1.85
+dof_enabled = true
+dof_blur = 0.33
+sharp_depth = 0.03
+dof_falloff = 0.35
+haze_strength = 0.22
+haze_color = Color(0.0862745, 0.105882, 0.14902, 1)
+vignette = 0.72
+split_tone = 0.65
+sun_energy = 0.3
+sun_color = Color(0.623529, 0.698039, 0.870588, 1)
+ambient_energy = 0.14
+ssao_intensity = 2.2
+rim_energy = 0.32
+show_stage_ground = true
+metadata/moodgd_room = {
+"description": "2.5D gothic chateau veranda at night with iron lanterns, braziers, soul orbs and a cathedral over a cobbled plaza.",
+"id": "25d_gothic_veranda",
+"name": "2.5D Gothic Veranda"
+}

@@ -1,0 +1,22 @@
+# MoodGD Showroom - Known Limitations & Security Model
+
+## Security & Process Isolation Boundaries
+
+- **Godot GDScript is not a hardened OS sandbox:** Opening an asset executes its GDScript (or compiled C#) directly inside the Godot runtime with the current user's OS privileges. Only open `.tscn` scenes and packages from sources you trust. Pre-load crash probes, resource imports, and detached preview windows run in separate OS child processes for crash stability and timeout protection, not OS-level sandboxing. Safe ZIP extraction (Zip-Slip and size limits), localhost-only Bearer token authentication, and restricted automation write paths remain active.
+- **Static vs dynamic portability:** Static `.tscn` inspection (`TscnParser`) accurately detects serialized `[ext_resource]` dependencies, but cannot prove that an embedded GDScript will never call `load()`, `ResourceLoader.load()`, or `FileAccess.open()` with external paths at runtime. Assets with scripts are therefore explicitly reported as `self_contained_static_only` rather than claiming absolute runtime self-containment.
+
+## Asset & Format Limitations
+
+- **C# (`.cs`) scripts inside imported assets:** Supported natively via MoodGD Showroom's .NET 8 bridge (`CSharpAssetBridge.cs` + `ScriptManagerBridge.LookupScriptsInAssembly`). Requires the .NET 8 SDK (`dotnet.exe`) on the machine for the first compile of a C# project (cached by content hash within the session). Projects relying on project-level `autoload` singletons or native C++ GDExtensions outside the project folder may still need manual adaptation.
+- **Multi-file raw external resource importing:** Multi-file packages containing unimported raw external media (`.png`, `.glb`, `.wav`, etc. without pre-existing `.import` / `.godot/imported/` files) rely on an available Godot 4.x editor executable (`godot_editor_path` in `settings.json`, `MOODGD_GODOT_EDITOR`, or `GODOT_BIN`) to run `--headless --import` inside an isolated workspace. Self-contained `.tscn` files never require an external Godot editor.
+- **Version & renderer compatibility claims:** Validation passing on Godot 4.7.2 (Forward+) confirms behavior in that environment only and does not guarantee compatibility across older/newer Godot minor versions or Mobile/Compatibility renderers.
+- **Runtime `class_name` rewriting in multi-file packs:** Godot only registers global `class_name` entries at startup. MoodGD Showroom rewrites package `class_name` declarations into preloads inside the mounted virtual pack. Complex circular `class_name` hierarchies across external scripts may still require testing via Clean-Project Validation.
+- **Headless rendering limitations:** Under `--headless` (dummy renderer), viewport `screenshot` capture is unavailable and reports an explicit error/skipped status rather than hanging on `RenderingServer.frame_post_draw`.
+- **MP4 turntable export:** GIF and sprite sheet turntable exports are built-in with zero external dependencies. MP4 export pipes frames to `ffmpeg` and is disabled automatically if `ffmpeg` is not found on `PATH`.
+
+## 2.5D Miniature Showroom (`WorldBendAdapter`) Material & Renderer Limits
+
+- **Native `BaseMaterial3D` (`StandardMaterial3D` / `ORMMaterial3D`):** Opaque, two-sided (`CULL_DISABLED`), and `ALPHA_SCISSOR` materials bend automatically via instance-local shader overrides (preserving albedo, textures, UVs/triplanar, sRGB vertex colors, normal/roughness/metallic maps, emission, and nearest/linear filtering). Alpha-blended (`TRANSPARENCY_ALPHA`) native materials are left unbent to avoid altering authored blend sorting.
+- **Custom spatial `ShaderMaterial`s:** Wrapped automatically in local space via instance-local shader copies when the shader is `shader_type spatial` and does not use `skip_vertex_transform`, explicit `POSITION =`, or early `return;` inside `vertex()`. Shaders using clip/screen-space vertex writes or early returns are skipped gracefully.
+- **Non-mesh 3D visual nodes & coarse geometry:** `Sprite3D`, `Label3D`, `GPUParticles3D`, and `CPUParticles3D` are not automatically bent. Large flat meshes with very few vertices (such as an unsubdivided 4-vertex plane) cannot curve smoothly under vertex displacement and should be subdivided (~0.75 m cells or finer).
+- **Renderer note:** Built and tested on Godot 4.7.2 **Forward+**. Tilt-shift circular bokeh DOF and SSAO are Forward+ features and will not match identically under the Compatibility renderer.
