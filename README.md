@@ -40,21 +40,6 @@ A standalone Windows 11 viewer and 2.5D showroom for native Godot assets. Drop i
 
 ---
 
-## Controls & Shortcuts
-
-| Input | Action |
-|---|---|
-| **Left-drag** | Orbit camera (3D) or pan (2D) |
-| **Right-drag / Middle-drag / Shift + Left-drag** | Pan camera |
-| **Mouse wheel** | Zoom |
-| **`F`** | Frame active asset |
-| **`R`** | Return to 25 m reference view (2.5D rooms) |
-| **`Space`** | Pause / resume simulation |
-| **`F5`** | Reload active asset from original file on disk |
-| **`F11`** | Toggle Clean View (hides all UI) |
-| **`Esc`** | Close popover, exit Clean View, end A/B wipe, or cancel turntable capture |
-
----
 
 ## Bundled Demo Assets
 
