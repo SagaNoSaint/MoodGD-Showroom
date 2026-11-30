@@ -10,6 +10,7 @@ A standalone Windows 11 viewer and 2.5D showroom for native Godot assets. Drop i
 2. Extract the ZIP to any folder (keep `MoodGDShowroom.exe`, `MoodGDShowroom.pck`, `data_MoodGDShowroom_windows_x86_64/`, `showrooms/`, and `demo_assets/` together).
 3. Run **`MoodGDShowroom.exe`**.
 
+Also on itch.io: https://saganosaint.itch.io/moodgd-showroom
 
 
 **Requirements:** Windows 10/11 (64-bit) with a Vulkan-capable GPU (Godot 4.7.2 Forward+). Optional: `ffmpeg` on your `PATH` only if you want MP4 turntable export (GIF and sprite sheets work with zero external dependencies), and the .NET 8 SDK only if you import external C# (`.cs`) asset projects.
