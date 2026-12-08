@@ -1,7 +1,7 @@
 class_name StudioContracts
 extends RefCounted
 
-const STUDIO_VERSION := "1.0.0"
+const STUDIO_VERSION := "1.0.1"
 const STUDIO_NAME := "MoodGD Showroom"
 
 static func demo_directory() -> String:
