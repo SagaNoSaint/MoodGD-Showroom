@@ -2237,7 +2237,8 @@ SeedVal = 9
 	var load_cs := await backend.load_asset(csid, "", false)
 	await get_tree().process_frame
 	var cs_inst := backend.stage.get_active_instance()
-	var cs_comp := int(cs_inst.get("Computed")) if cs_inst != null else 0
+	var cs_raw: Variant = cs_inst.get("Computed") if cs_inst != null else null
+	var cs_comp := int(cs_raw) if (cs_raw is int or cs_raw is float) else 0
 	_check(
 		"edge_csharp_dotnet_project_auto_bundle_preflight_and_load",
 		bool(imp_cs.get("ok", false)) and bool(load_cs.get("ok", false)) and cs_comp == 27,
