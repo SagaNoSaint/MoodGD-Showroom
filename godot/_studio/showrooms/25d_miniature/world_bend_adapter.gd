@@ -80,6 +80,7 @@ var coarse_area_per_vertex: float = 6.0
 var _bent_materials: Array[ShaderMaterial] = []
 var _standard_cache: Dictionary = {}
 var _custom_cache: Dictionary = {}
+static var _compiled_shader_cache: Dictionary = {}
 var _restores: Array[Dictionary] = []
 var _custom_pairs: Array[Dictionary] = []
 var _last_origin: Vector3 = Vector3.ZERO
@@ -387,8 +388,12 @@ func _wrap_custom_shader_material(orig: ShaderMaterial, label: String) -> Materi
 		_custom_cache[orig] = orig
 		return orig
 
-	var new_shader := Shader.new()
-	new_shader.code = wrapped_code
+	var shader_key := wrapped_code.md5_text()
+	var new_shader: Shader = _compiled_shader_cache.get(shader_key)
+	if new_shader == null:
+		new_shader = Shader.new()
+		new_shader.code = wrapped_code
+		_compiled_shader_cache[shader_key] = new_shader
 	var wrapped := ShaderMaterial.new()
 	wrapped.shader = new_shader
 	wrapped.resource_name = orig.resource_name

@@ -550,13 +550,13 @@ func clear_asset() -> void:
 		var par := _active_instance.get_parent()
 		if par != null:
 			par.remove_child(_active_instance)
-		_active_instance.queue_free()
+		_active_instance.free()
 	for child: Node in _asset_transform_3d.get_children():
 		_asset_transform_3d.remove_child(child)
-		child.queue_free()
+		child.free()
 	for child2: Node in _asset_transform_2d.get_children():
 		_asset_transform_2d.remove_child(child2)
-		child2.queue_free()
+		child2.free()
 	_asset_transform_3d.transform = Transform3D.IDENTITY
 	_asset_transform_2d.position = Vector2.ZERO
 	_asset_transform_2d.rotation = 0.0
@@ -821,7 +821,8 @@ func set_showroom(id_or_path: String) -> Dictionary:
 	if not scene_path.begins_with("res://") and not FileAccess.file_exists(scene_path):
 		return {"ok": false, "error": "Showroom .tscn file not found: %s" % scene_path}
 
-	var res := ResourceLoader.load(scene_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	var cache_mode := ResourceLoader.CACHE_MODE_REUSE if scene_path.begins_with("res://") else ResourceLoader.CACHE_MODE_IGNORE_DEEP
+	var res := ResourceLoader.load(scene_path, "", cache_mode)
 	if not (res is PackedScene) or not (res as PackedScene).can_instantiate():
 		return {"ok": false, "error": "Failed to load showroom PackedScene: %s" % scene_path}
 	var inst := (res as PackedScene).instantiate()
@@ -904,7 +905,7 @@ func _clear_showroom() -> void:
 		_showroom_instance.call("detach_asset")
 	for ch: Node in _showroom_mount.get_children():
 		_showroom_mount.remove_child(ch)
-		ch.queue_free()
+		ch.free()
 	_showroom_instance = null
 	_showroom_asset_slot = null
 	_showroom_has_env = false

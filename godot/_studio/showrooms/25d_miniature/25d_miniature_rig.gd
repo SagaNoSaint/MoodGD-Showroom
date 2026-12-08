@@ -320,14 +320,15 @@ func _apply_backdrop() -> void:
 		_backdrop_adapter.restore_all()
 	for ch: Node in _backdrop_mount.get_children():
 		_backdrop_mount.remove_child(ch)
-		ch.queue_free()
+		ch.free()
 	_backdrop_instance = null
 
 	var scene_path := _custom_backdrop_path
 	if scene_path.is_empty() and BACKDROP_PATHS.has(backdrop_preset):
 		scene_path = str(BACKDROP_PATHS[backdrop_preset])
 	if not scene_path.is_empty():
-		var res := ResourceLoader.load(scene_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+		var cache_mode := ResourceLoader.CACHE_MODE_REUSE if scene_path.begins_with("res://") else ResourceLoader.CACHE_MODE_IGNORE_DEEP
+		var res := ResourceLoader.load(scene_path, "", cache_mode)
 		if res is PackedScene and (res as PackedScene).can_instantiate():
 			_backdrop_instance = (res as PackedScene).instantiate()
 			_backdrop_mount.add_child(_backdrop_instance)

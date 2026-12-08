@@ -117,6 +117,13 @@ func initialize(config: Dictionary = {}) -> void:
 		"show_ground": bool(settings.get_value("show_ground", true)),
 	})
 	if not diagnostic_mode:
+		var recovered := _consume_crash_guard()
+		if not recovered.is_empty():
+			diagnostics.log_warning("recovery", "Previous session ended unexpectedly during %s (%s). Resetting showroom to Studio Grid." % [
+				str(recovered.get("phase", "load")),
+				str(recovered.get("target", "")),
+			])
+			settings.set_value("showroom_id", "none")
 		var saved_room := str(settings.get_value("showroom_id", "none"))
 		if saved_room == "custom":
 			var cpath := str(settings.get_value("showroom_custom_path", ""))
@@ -178,6 +185,9 @@ func _process(delta: float) -> void:
 func shutdown() -> void:
 	if not _initialized:
 		return
+	var gp := _session_guard_path()
+	if not gp.is_empty() and FileAccess.file_exists(gp):
+		DirAccess.remove_absolute(gp)
 	ThreadJob.wait_all()
 	Engine.time_scale = 1.0
 	if automation != null:
@@ -310,6 +320,43 @@ const LEGACY_TEMP_DIRS: Array[String] = ["workspaces", "bundled_zips", "thumbnai
 static func remove_legacy_dirs(data_dir: String) -> void:
 	for legacy: String in LEGACY_TEMP_DIRS:
 		PreviewProcessManager._remove_dir_recursive(data_dir.path_join(legacy))
+const SESSION_GUARD_FILE := "session_guard.json"
+var _guard_serial: int = 0
+
+func _session_guard_path() -> String:
+	return settings.data_dir.path_join(SESSION_GUARD_FILE) if settings != null else ""
+
+func _consume_crash_guard() -> Dictionary:
+	var gp := _session_guard_path()
+	if gp.is_empty() or not FileAccess.file_exists(gp):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(gp))
+	DirAccess.remove_absolute(gp)
+	return parsed if parsed is Dictionary else {"phase": "load", "target": ""}
+
+func _arm_crash_guard(phase: String, target: String) -> void:
+	if settings == null or settings.diagnostic_mode:
+		return
+	var gp := _session_guard_path()
+	if gp.is_empty():
+		return
+	_guard_serial += 1
+	DiagHarness.write_json(gp, {"phase": phase, "target": target, "ts": Time.get_unix_time_from_system()})
+
+func _disarm_crash_guard_later() -> void:
+	if settings == null or settings.diagnostic_mode:
+		return
+	var serial := _guard_serial
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if serial != _guard_serial:
+		return
+	var gp := _session_guard_path()
+	if not gp.is_empty() and FileAccess.file_exists(gp):
+		DirAccess.remove_absolute(gp)
+
 const PROBE_CACHE_FILE := "probe_passes.json"
 const PROBE_CACHE_MAX := 256
 
@@ -491,8 +538,17 @@ func _load_asset_inner(asset_id: String, target_scene_override: String, skip_pre
 	if _turntable_busy:
 		cancel_turntable()
 	_report_phase("Opening scene")
+	_arm_crash_guard("load_asset", asset_id)
+	if stage.get_active_instance() != null:
+		interactions.unbind_scene()
+		properties.clear()
+		shaders.clear()
+		stage.clear_asset()
+		if is_inside_tree():
+			await get_tree().process_frame
 	var inst_res := scene_loader.instantiate_prepared(prepared)
 	if not bool(inst_res.get("ok", false)):
+		_disarm_crash_guard_later()
 		var ierr := str(inst_res.get("error", "Failed to instantiate scene."))
 		asset_load_failed.emit(asset_id, ierr)
 		return {"ok": false, "error": ierr}
@@ -539,6 +595,7 @@ func _load_asset_inner(asset_id: String, target_scene_override: String, skip_pre
 		"technical": interactions.build_technical_inspection(active_parse_info, stage.get_measured_bounds()),
 	}
 	asset_loaded.emit(asset_id, load_info)
+	_disarm_crash_guard_later()
 	return load_info
 
 func reload_asset(asset_id: String = "") -> Dictionary:
@@ -770,7 +827,9 @@ func list_showrooms() -> Array[Dictionary]:
 	return out
 
 func set_showroom(id_or_path: String) -> Dictionary:
+	_arm_crash_guard("set_showroom", id_or_path)
 	var res := stage.set_showroom(id_or_path)
+	_disarm_crash_guard_later()
 	if bool(res.get("ok", false)):
 		_bend_restore = null
 		if stage.is_isometric_view():

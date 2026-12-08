@@ -74,10 +74,21 @@ func _init() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _device != null:
-		if _shader.is_valid():
-			_device.free_rid(_shader)
-		if _sampler.is_valid():
-			_device.free_rid(_sampler)
+		var dev := _device
+		var pipe := _pipeline
+		var sh := _shader
+		var samp := _sampler
+		_pipeline = RID()
+		_shader = RID()
+		_sampler = RID()
+		RenderingServer.call_on_render_thread(func() -> void:
+			if pipe.is_valid():
+				dev.free_rid(pipe)
+			if sh.is_valid():
+				dev.free_rid(sh)
+			if samp.is_valid():
+				dev.free_rid(samp)
+		)
 
 func _initialize() -> void:
 	var source := RDShaderSource.new()
